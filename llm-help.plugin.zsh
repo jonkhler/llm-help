@@ -85,34 +85,40 @@ _llm_help_update_rate_limit() {
 # Parse JSON response (prefers jq, falls back to other methods)
 _llm_help_parse_json() {
     local response="$1"
-    local command=""
+    local result=""
 
     # Try jq first (most reliable)
     if command -v jq &> /dev/null; then
         [[ "$LLM_HELP_DEBUG" == "1" ]] && echo "[DEBUG] Using jq for JSON parsing" >&2
-        command=$(echo "$response" | jq -r '.content[0].text' 2>/dev/null | tr '\n' ' ')
-        [[ "$command" != "null" && -n "$command" ]] && echo "$command" && return 0
+        result=$(printf '%s' "$response" | jq -r '.content[0].text' 2>/dev/null)
+        if [[ "$result" != "null" && -n "$result" ]]; then
+            printf '%s\n' "$result"
+            return 0
+        fi
     fi
 
     # Try perl
     if command -v perl &> /dev/null; then
         [[ "$LLM_HELP_DEBUG" == "1" ]] && echo "[DEBUG] Using perl for JSON parsing" >&2
-        command=$(echo "$response" | perl -ne 'if (/"text"\s*:\s*"([^"\\]*(\\.[^"\\]*)*)"/) { my $text = $1; $text =~ s/\\n/ /g; $text =~ s/\\t/ /g; $text =~ s/\\\\/\\/g; $text =~ s/\\"/"/g; print $text; exit; }')
-        [[ -n "$command" ]] && echo "$command" && return 0
+        result=$(printf '%s' "$response" | perl -0777 -ne 'if (/"text"\s*:\s*"((?:[^"\\]|\\.)*)"/s) { my $text = $1; $text =~ s/\\n/\n/g; $text =~ s/\\t/\t/g; $text =~ s/\\\\/\\/g; $text =~ s/\\"/"/g; print $text; }')
+        if [[ -n "$result" ]]; then
+            printf '%s\n' "$result"
+            return 0
+        fi
     fi
 
     # Try python3
     if command -v python3 &> /dev/null; then
         [[ "$LLM_HELP_DEBUG" == "1" ]] && echo "[DEBUG] Using python3 for JSON parsing" >&2
-        command=$(echo "$response" | python3 -c "import sys, json; data=json.load(sys.stdin); print(data['content'][0]['text'].replace('\n', ' '))" 2>/dev/null)
-        [[ -n "$command" ]] && echo "$command" && return 0
+        result=$(printf '%s' "$response" | python3 -c "import sys, json; data=json.load(sys.stdin); print(data['content'][0]['text'], end='')" 2>/dev/null)
+        if [[ -n "$result" ]]; then
+            printf '%s\n' "$result"
+            return 0
+        fi
     fi
 
-    # Final fallback to grep/sed
-    [[ "$LLM_HELP_DEBUG" == "1" ]] && echo "[DEBUG] Using grep/sed for JSON parsing" >&2
-    command=$(echo "$response" | grep -o '"text"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | sed 's/"text"[[:space:]]*:[[:space:]]*"\(.*\)"/\1/' | tr '\n' ' ')
-    [[ -n "$command" ]] && echo "$command" && return 0
-
+    # Final fallback - just return error, can't parse multi-line reliably with grep/sed
+    [[ "$LLM_HELP_DEBUG" == "1" ]] && echo "[DEBUG] No suitable JSON parser found" >&2
     return 1
 }
 
@@ -242,6 +248,9 @@ Use this history to understand the user's current working context, recently acce
         [[ "$LLM_HELP_DEBUG" == "1" ]] && echo "[DEBUG] Response: $response" >&2
         return 1
     fi
+
+    # For help command, convert to single line
+    command=$(echo "$command" | tr '\n' ' ' | sed 's/  */ /g')
 
     # Cache the result
     _llm_help_set_cache "$cache_key" "$command"

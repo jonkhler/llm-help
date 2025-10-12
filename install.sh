@@ -23,9 +23,19 @@ fi
 if command -v git &> /dev/null; then
     echo "Using git to install plugin..."
     if [[ -d "$PLUGIN_DIR" ]]; then
-        echo "⚠️  Plugin directory already exists. Updating..."
+        echo "⚠️  Plugin directory already exists. Checking..."
         cd "$PLUGIN_DIR"
-        git pull
+
+        # Check if this is our repo
+        if git remote get-url origin 2>/dev/null | grep -q "jonkhler/llm-help"; then
+            echo "Updating existing installation..."
+            git pull
+        else
+            echo "Found incompatible directory. Removing and reinstalling..."
+            cd ..
+            rm -rf "$PLUGIN_DIR"
+            git clone "$GITHUB_REPO.git" "$PLUGIN_DIR"
+        fi
     else
         git clone "$GITHUB_REPO.git" "$PLUGIN_DIR"
     fi

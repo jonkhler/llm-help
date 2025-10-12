@@ -57,6 +57,20 @@ The script will:
    source ~/.zshrc
    ```
 
+### Updating
+
+To update to the latest version:
+
+```bash
+llm-help-update
+```
+
+This will:
+- Check for updates from GitHub
+- Show you what's changed
+- Update the plugin automatically
+- Remind you to reload your shell
+
 ## Configuration
 
 Add these environment variables to your `.zshrc` to customize behavior:

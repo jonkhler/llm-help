@@ -356,6 +356,74 @@ llm_explain() {
     echo "$explanation"
 }
 
+# Update function
+llm_help_update() {
+    local plugin_dir="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/llm-help"
+
+    echo "🔄 Updating llm-help plugin..."
+
+    if [[ ! -d "$plugin_dir" ]]; then
+        echo "❌ Error: Plugin directory not found at $plugin_dir"
+        echo "Please reinstall using:"
+        echo "  curl -fsSL https://raw.githubusercontent.com/jonkhler/llm-help/main/install.sh | bash"
+        return 1
+    fi
+
+    cd "$plugin_dir" || return 1
+
+    # Check if it's a git repository
+    if [[ ! -d .git ]]; then
+        echo "❌ Error: Not a git repository"
+        echo "Please reinstall using:"
+        echo "  curl -fsSL https://raw.githubusercontent.com/jonkhler/llm-help/main/install.sh | bash"
+        return 1
+    fi
+
+    # Check if we have the right remote
+    if ! git remote get-url origin 2>/dev/null | grep -q "jonkhler/llm-help"; then
+        echo "❌ Error: Wrong git repository"
+        echo "Please reinstall using:"
+        echo "  curl -fsSL https://raw.githubusercontent.com/jonkhler/llm-help/main/install.sh | bash"
+        return 1
+    fi
+
+    # Fetch and show what will be updated
+    echo "Fetching updates..."
+    git fetch origin main 2>&1 | grep -v "^From"
+
+    # Check if there are updates
+    local_commit=$(git rev-parse HEAD)
+    remote_commit=$(git rev-parse origin/main)
+
+    if [[ "$local_commit" == "$remote_commit" ]]; then
+        echo "✅ Already up to date!"
+        echo "Current version: $(git rev-parse --short HEAD)"
+        return 0
+    fi
+
+    # Show what's new
+    echo ""
+    echo "📋 Changes:"
+    git log --oneline --decorate --color=always HEAD..origin/main | head -5
+
+    echo ""
+    echo "Updating from $(git rev-parse --short HEAD) to $(git rev-parse --short origin/main)..."
+
+    # Pull updates
+    if git pull origin main; then
+        echo ""
+        echo "✅ Update complete!"
+        echo "Current version: $(git rev-parse --short HEAD)"
+        echo ""
+        echo "Please reload your shell to apply changes:"
+        echo "  source ~/.zshrc"
+        return 0
+    else
+        echo "❌ Update failed"
+        return 1
+    fi
+}
+
 # Disable the builtin help command and create aliases
 # Using 'disable' to override zsh builtin
 disable help 2>/dev/null
@@ -363,6 +431,7 @@ disable help 2>/dev/null
 # Create aliases with noglob
 alias help='noglob llm_help'
 alias explain='noglob llm_explain'
+alias llm-help-update='llm_help_update'
 
 # Optional: Add short aliases
 alias h='noglob llm_help'

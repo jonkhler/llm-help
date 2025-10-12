@@ -21,13 +21,13 @@ An oh-my-zsh plugin that translates natural language queries into shell commands
 Run this one-liner to install:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jonkhler/llm-help/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jonkhler/llm-help/main/install.sh | sh
 ```
 
 Or with wget:
 
 ```bash
-wget -qO- https://raw.githubusercontent.com/jonkhler/llm-help/main/install.sh | bash
+wget -qO- https://raw.githubusercontent.com/jonkhler/llm-help/main/install.sh | sh
 ```
 
 The script will:

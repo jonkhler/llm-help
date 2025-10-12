@@ -1,6 +1,7 @@
-#!/bin/bash
+#!/bin/sh
 # Quick installation script for llm-help oh-my-zsh plugin
-# Usage: curl -fsSL https://raw.githubusercontent.com/jonkhler/llm-help/main/install.sh | bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/jonkhler/llm-help/main/install.sh | sh
+# Or:    wget -qO- https://raw.githubusercontent.com/jonkhler/llm-help/main/install.sh | sh
 
 set -e
 

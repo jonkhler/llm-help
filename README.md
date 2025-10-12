@@ -16,7 +16,26 @@ An oh-my-zsh plugin that translates natural language queries into shell commands
 
 ## Installation
 
-### Via Oh-My-Zsh (Recommended)
+### Quick Install (Recommended)
+
+Run this one-liner to install:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jonkhler/llm-help/main/install.sh | bash
+```
+
+Or with wget:
+
+```bash
+wget -qO- https://raw.githubusercontent.com/jonkhler/llm-help/main/install.sh | bash
+```
+
+The script will:
+- Clone the plugin to your oh-my-zsh custom directory
+- Optionally add it to your plugins list
+- Optionally configure your API key
+
+### Manual Installation
 
 1. Clone this repository into your oh-my-zsh custom plugins directory:
    ```bash
@@ -37,20 +56,6 @@ An oh-my-zsh plugin that translates natural language queries into shell commands
    ```bash
    source ~/.zshrc
    ```
-
-### Using the Install Script
-
-Alternatively, you can use the provided install script:
-
-```bash
-chmod +x install.sh
-./install.sh
-```
-
-The script will:
-- Create the plugin in your oh-my-zsh custom directory
-- Optionally add it to your plugins list
-- Prompt for your API key configuration
 
 ## Configuration
 

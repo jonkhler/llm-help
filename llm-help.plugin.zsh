@@ -321,15 +321,23 @@ llm_explain() {
     # Update rate limit
     _llm_help_update_rate_limit
 
-    if [[ $curl_exit -ne 0 ]]; then
-        echo "Error: API request failed"
+    # Check for timeout or connection errors
+    if [[ $curl_exit -eq 28 ]]; then
+        echo "Error: API request timed out after ${LLM_HELP_TIMEOUT}s"
+        return 1
+    elif [[ $curl_exit -ne 0 ]]; then
+        echo "Error: API request failed (curl exit code: $curl_exit)"
+        [[ "$LLM_HELP_DEBUG" == "1" ]] && echo "[DEBUG] Response: $response" >&2
         return 1
     fi
+
+    [[ "$LLM_HELP_DEBUG" == "1" ]] && echo "[DEBUG] Raw API response: $response" >&2
 
     explanation=$(_llm_help_parse_json "$response")
 
     if [[ -z "$explanation" ]]; then
-        echo "Error: Failed to get explanation from API"
+        echo "Error: Failed to parse explanation from API"
+        [[ "$LLM_HELP_DEBUG" == "1" ]] && echo "[DEBUG] Response: $response" >&2
         return 1
     fi
 

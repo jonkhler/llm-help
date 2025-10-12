@@ -116,7 +116,8 @@ _llm_help_parse_json() {
     return 1
 }
 
-help() {
+# Main help function
+llm_help() {
     local dry_run=0
     local query=""
 
@@ -142,12 +143,13 @@ help() {
 
     if [[ -z "$query" ]]; then
         echo "Usage: help [--dry-run] [--debug] <natural language query>"
-        echo "       help --explain <command>"
         echo ""
         echo "Examples:"
         echo "  help list all files modified in the last 7 days"
         echo "  help --dry-run find large files"
-        echo "  help --explain 'find . -name \"*.pdf\"'"
+        echo "  help --debug show git log"
+        echo ""
+        echo "To explain a command, use: explain <command>"
         return 1
     fi
 
@@ -256,7 +258,7 @@ Use this history to understand the user's current working context, recently acce
 }
 
 # Command explanation function
-explain() {
+llm_explain() {
     local command_to_explain="$*"
 
     if [[ -z "$command_to_explain" ]]; then
@@ -337,10 +339,14 @@ explain() {
     echo "$explanation"
 }
 
-# Disable globbing for the help command to handle special characters
-alias help='noglob help'
-alias explain='noglob explain'
+# Disable the builtin help command and create aliases
+# Using 'disable' to override zsh builtin
+disable help 2>/dev/null
+
+# Create aliases with noglob
+alias help='noglob llm_help'
+alias explain='noglob llm_explain'
 
 # Optional: Add short aliases
-alias h='noglob help'
-alias ex='noglob explain'
+alias h='noglob llm_help'
+alias ex='noglob llm_explain'

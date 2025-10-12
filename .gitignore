@@ -1,0 +1,32 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Thumbnails
+Thumbs.db
+
+# Editor directories and files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Backup files
+*.backup
+*.bak
+*.tmp
+
+# Environment files (API keys should not be committed)
+.env
+.env.local
+.env.*.local
+
+# Test files
+test/
+*.test.zsh
+
+# Log files
+*.log
